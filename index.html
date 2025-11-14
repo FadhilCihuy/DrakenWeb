@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Sprinkler AI - Penyiraman Otomatis Cerdas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* === RESET & BASE === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(to bottom, #4caf50b0, #3e2723b0),
+                  url("https://w0.peakpx.com/wallpaper/901/127/HD-wallpaper-green-brown-minecraft-dirt-grass-diamonds-minecraft.jpg") center/cover fixed;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* === HEADER & NAVIGATION === */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(76, 175, 80, 0.3);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #4caf50;
+      text-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    nav {
+      display: flex;
+      gap: 30px;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1rem;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    nav a:hover {
+      background: rgba(76, 175, 80, 0.2);
+      color: #4caf50;
+      transform: translateY(-2px);
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: #4caf50;
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    nav a:hover::after {
+      width: 80%;
+    }
+
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      gap: 5px;
+    }
+
+    .menu-toggle span {
+      width: 25px;
+      height: 3px;
+      background: #4caf50;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+
+    .menu-toggle.active span:nth-child(1) {
+      transform: rotate(45deg) translate(8px, 8px);
+    }
+
+    .menu-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(7px, -7px);
+    }
+
+    /* === HERO SECTION === */
+    .hero {
+      text-align: center;
+      padding: 120px 20px 80px;
+      backdrop-filter: blur(4px);
+      animation: fadeInUp 1s ease;
+    }
+
+    .hero h2 {
+      font-size: 2.8rem;
+      margin-bottom: 15px;
+      font-weight: 700;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+      animation: slideInDown 0.8s ease;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: #eee;
+      margin-bottom: 30px;
+      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+      animation: slideInUp 0.8s ease;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, #43a047, #66bb6a);
+      color: white;
+      border: none;
+      padding: 16px 45px;
+      font-size: 1.1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-block;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+      animation: pulse 2s infinite;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-3px) scale(1.05);
+      background: linear-gradient(135deg, #4caf50, #81c784);
+      box-shadow: 0 6px 25px rgba(76, 175, 80, 0.6);
+    }
+
+    .btn-main:active {
+      transform: translateY(-1px) scale(1.02);
+    }
+
+    /* === CARA PENGGUNAAN SECTION === */
+    .usage-section {
+      padding: 80px 40px;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(8px);
+    }
+
+    .usage-section h2 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 50px;
+      color: #4caf50;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .usage-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .step-card {
+      background: rgba(76, 175, 80, 0.15);
+      border: 2px solid rgba(76, 175, 80, 0.3);
+      border-radius: 16px;
+      padding: 30px;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(76, 175, 80, 0.1) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .step-card:hover::before {
+      opacity: 1;
+    }
+
+    .step-card:hover {
+      transform: translateY(-10px);
+      border-color: #4caf50;
+      box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+    }
+
+    .step-number {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #43a047, #66bb6a);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0 auto 20px;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+    }
+
+    .step-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      color: #4caf50;
+    }
+
+    .step-card p {
+      font-size: 1rem;
+      color: #ddd;
+      line-height: 1.6;
+    }
+
+    /* === MINI GAME SECTION === */
+    .game-section {
+      padding: 80px 40px;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+    }
+
+    .game-section h2 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 50px;
+      color: #4caf50;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .game-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(20, 40, 20, 0.7);
+      border: 3px solid rgba(76, 175, 80, 0.5);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .game-score {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .score-item {
+      background: rgba(76, 175, 80, 0.2);
+      padding: 20px 30px;
+      border-radius: 12px;
+      border: 2px solid rgba(76, 175, 80, 0.4);
+    }
+
+    .score-item h3 {
+      font-size: 1rem;
+      color: #4caf50;
+      margin-bottom: 10px;
+    }
+
+    .score-item .score-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .game-choices {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 40px 0;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      width: 120px;
+      height: 120px;
+      background: rgba(76, 175, 80, 0.2);
+      border: 3px solid rgba(76, 175, 80, 0.5);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .choice-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(76, 175, 80, 0.3), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .choice-btn:hover::before {
+      opacity: 1;
+    }
+
+    .choice-btn:hover {
+      transform: scale(1.1) rotate(5deg);
+      border-color: #4caf50;
+      box-shadow: 0 10px 30px rgba(76, 175, 80, 0.5);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.95);
+    }
+
+    .choice-btn span {
+      font-size: 0.9rem;
+      margin-top: 10px;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .game-result {
+      text-align: center;
+      margin-top: 40px;
+      min-height: 150px;
+    }
+
+    .result-display {
+      background: rgba(76, 175, 80, 0.15);
+      border: 2px solid rgba(76, 175, 80, 0.3);
+      border-radius: 16px;
+      padding: 30px;
+      margin-top: 20px;
+    }
+
+    .result-display h3 {
+      font-size: 2rem;
+      margin-bottom: 15px;
+      color: #4caf50;
+    }
+
+    .result-display p {
+      font-size: 1.2rem;
+      color: #ddd;
+    }
+
+    .result-choices {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      margin-top: 20px;
+      font-size: 4rem;
+    }
+
+    .reset-btn {
+      background: linear-gradient(135deg, #f44336, #e57373);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .reset-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(244, 67, 54, 0.4);
+    }
+
+    /* === TEAM SECTION === */
+    .team {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      padding: 80px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .team-card {
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(6px);
+      border-radius: 16px;
+      text-align: center;
+      padding: 30px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .team-card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(76, 175, 80, 0.5);
+      box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+    }
+
+    .team-card img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin-bottom: 20px;
+      border: 4px solid #4caf50;
+      box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .team-card:hover img {
+      transform: scale(1.1);
+      box-shadow: 0 6px 25px rgba(76, 175, 80, 0.6);
+    }
+
+    .team-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: #4caf50;
+    }
+
+    .team-card p {
+      font-size: 0.95rem;
+      color: #ddd;
+    }
+
+    /* === FOOTER === */
+    footer {
+      text-align: center;
+      padding: 30px;
+      background: rgba(0, 0, 0, 0.7);
+      font-size: 0.95rem;
+      color: #ddd;
+      margin-top: auto;
+      width: 100%;
+      border-top: 2px solid rgba(76, 175, 80, 0.3);
+    }
+
+    /* === POPUP SPRINKLER === */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .popup {
+      width: 90%;
+      max-width: 1000px;
+      height: 85vh;
+      background: rgba(20, 40, 20, 0.95);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(76, 175, 80, 0.5);
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.9);
+      opacity: 0;
+      transition: all 0.3s ease;
+      border: 3px solid rgba(76, 175, 80, 0.5);
+    }
+
+    .overlay.active .popup {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .popup-header {
+      background: linear-gradient(135deg, #43a047, #66bb6a);
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .popup-header button {
+      background: #d32f2f;
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .popup-header button:hover {
+      background: #f44336;
+      transform: scale(1.05);
+    }
+
+    .popup iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+    }
+
+    /* === CHATBOT === */
+    .chatbot-btn {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: linear-gradient(135deg, #43a047, #66bb6a);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 70px;
+      height: 70px;
+      font-size: 30px;
+      cursor: pointer;
+      box-shadow: 0 6px 30px rgba(76, 175, 80, 0.6);
+      transition: all 0.3s ease;
+      z-index: 1001;
+      animation: bounce 2s infinite;
+    }
+
+    .chatbot-btn:hover {
+      transform: scale(1.15);
+      box-shadow: 0 8px 40px rgba(76, 175, 80, 0.8);
+    }
+
+    .chat-popup {
+      position: fixed;
+      bottom: 110px;
+      right: 25px;
+      width: 380px;
+      max-height: 550px;
+      background: rgba(20, 30, 20, 0.95);
+      border-radius: 20px;
+      backdrop-filter: blur(15px);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      border: 2px solid rgba(76, 175, 80, 0.5);
+      animation: slideInUp 0.3s ease;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #43a047, #66bb6a);
+      padding: 15px;
+      text-align: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      color: #eee;
+      font-size: 0.95rem;
+      overflow-y: auto;
+      max-height: 400px;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(76, 175, 80, 0.5);
+      border-radius: 4px;
+    }
+
+    .chat-messages p {
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(76, 175, 80, 0.1);
+      line-height: 1.5;
+    }
+
+    .chat-input {
+      display: flex;
+      border-top: 2px solid rgba(76, 175, 80, 0.3);
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: none;
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    .chat-input input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .chat-input button {
+      background: linear-gradient(135deg, #43a047, #66bb6a);
+      border: none;
+      color: #fff;
+      padding: 15px 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .chat-input button:hover {
+      background: linear-gradient(135deg, #4caf50, #81c784);
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+      }
+      50% {
+        box-shadow: 0 4px 25px rgba(76, 175, 80, 0.7);
+      }
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* === RESPONSIVE DESIGN === */
+    @media (max-width: 768px) {
+      header {
+        padding: 15px 20px;
+      }
+
+      header h1 {
+        font-size: 1.3rem;
+      }
+
+      nav {
+        position: fixed;
+        top: 70px;
+        right: -100%;
+        width: 70%;
+        height: calc(100vh - 70px);
+        background: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(15px);
+        flex-direction: column;
+        padding: 30px;
+        gap: 20px;
+        transition: right 0.3s ease;
+        border-left: 2px solid rgba(76, 175, 80, 0.3);
+      }
+
+      nav.active {
+        right: 0;
+      }
+
+      nav a {
+        font-size: 1.1rem;
+        padding: 12px 20px;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+
+      .hero h2 {
+        font-size: 2rem;
+      }
+
+      .hero p {
+        font-size: 1rem;
+      }
+
+      .usage-section,
+      .game-section,
+      .team {
+        padding: 60px 20px;
+      }
+
+      .usage-section h2,
+      .game-section h2 {
+        font-size: 2rem;
+      }
+
+      .game-container {
+        padding: 25px;
+      }
+
+      .game-choices {
+        gap: 15px;
+      }
+
+      .choice-btn {
+        width: 90px;
+        height: 90px;
+        font-size: 2.5rem;
+      }
+
+      .choice-btn span {
+        font-size: 0.8rem;
+      }
+
+      .result-choices {
+        font-size: 3rem;
+        gap: 30px;
+      }
+
+      .chat-popup {
+        width: 90%;
+        right: 5%;
+        bottom: 110px;
+      }
+
+      .chatbot-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 26px;
+      }
+
+      .popup {
+        width: 95%;
+        height: 80vh;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero {
+        padding: 80px 15px 60px;
+      }
+
+      .hero h2 {
+        font-size: 1.6rem;
+      }
+
+      .btn-main {
+        padding: 14px 35px;
+        font-size: 1rem;
+      }
+
+      .game-score {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .score-item {
+        padding: 15px 20px;
+      }
+
+      .score-item .score-value {
+        font-size: 2rem;
+      }
+
+      .result-display h3 {
+        font-size: 1.5rem;
+      }
+
+      .result-display p {
+        font-size: 1rem;
+      }
+    }
+
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .usage-steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .team {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1025px) {
+      .usage-steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- === HEADER === -->
+  <header>
+    <h1>🌿 SmartSprinkler</h1>
+    <div class="menu-toggle" id="menuToggle">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <nav id="navMenu">
+      <a href="#home">Home</a>
+      <a href="#cara-penggunaan">Cara Penggunaan</a>
+      <a href="#mini-game">Mini Game</a>
+      <a href="#tim">Tim</a>
+    </nav>
+  </header>
+
+  <!-- === HERO SECTION === -->
+  <section class="hero" id="home">
+    <h2>🌱 Menghadirkan Solusi Penyiraman Otomatis Cerdas</h2>
+    <p>Membantu Pekerjaan Mu Dan Memudahkan pekerjaan Mu Dengan Bantuan AI Yang Efisien.</p>
+    <button class="btn-main" id="openPopup">💧 Buka Sprinkler Control</button>
+  </section>
+
+  <!-- === CARA PENGGUNAAN SECTION === -->
+  <section class="usage-section" id="cara-penggunaan">
+    <h2>📖 Cara Penggunaan SmartSprinkler</h2>
+    <div class="usage-steps">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <h3>Hubungkan Perangkat</h3>
+        <p>Sambungkan SmartSprinkler ke sumber air dan pastikan sensor kelembaban tanah terpasang dengan benar di area tanaman.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <h3>Konfigurasi Sistem</h3>
+        <p>Buka panel kontrol dan atur jadwal penyiraman, tingkat kelembaban yang diinginkan, dan preferensi lainnya.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <h3>Aktifkan Mode AI</h3>
+        <p>Nyalakan mode AI untuk penyiraman otomatis berdasarkan kondisi cuaca, kelembaban tanah, dan kebutuhan tanaman.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <h3>Monitor Real-time</h3>
+        <p>Pantau status penyiraman secara real-time melalui dashboard. Lihat data kelembaban, suhu, dan riwayat penyiraman.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">5</div>
+        <h3>Gunakan Chatbot AI</h3>
+        <p>Tanyakan apapun tentang perawatan tanaman kepada AI Assistant kami. Klik ikon chat di pojok kanan bawah.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">6</div>
+        <h3>Nikmati Hasilnya</h3>
+        <p>Biarkan SmartSprinkler bekerja otomatis. Tanaman Anda akan selalu mendapat air yang cukup tanpa pemborosan!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- === MINI GAME SECTION === -->
+  <section class="game-section" id="mini-game">
+    <h2>🎮 Mini Game: Batu Gunting Kertas</h2>
+    <div class="game-container">
+      <div class="game-score">
+        <div class="score-item">
+          <h3>Kamu</h3>
+          <div class="score-value" id="playerScore">0</div>
+        </div>
+        <div class="score-item">
+          <h3>Komputer</h3>
+          <div class="score-value" id="computerScore">0</div>
+        </div>
+        <div class="score-item">
+          <h3>Seri</h3>
+          <div class="score-value" id="drawScore">0</div>
+        </div>
+      </div>
+
+      <div class="game-choices">
+        <button class="choice-btn" onclick="playGame('rock')">
+          🪨
+          <span>Batu</span>
+        </button>
+        <button class="choice-btn" onclick="playGame('paper')">
+          📄
+          <span>Kertas</span>
+        </button>
+        <button class="choice-btn" onclick="playGame('scissors')">
+          ✂️
+          <span>Gunting</span>
+        </button>
+      </div>
+
+      <div class="game-result" id="gameResult">
+        <p style="font-size: 1.2rem; color: #4caf50;">Pilih salah satu untuk memulai permainan!</p>
+      </div>
+
+      <button class="reset-btn" onclick="resetGame()">🔄 Reset Skor</button>
+    </div>
+  </section>
+
+  <!-- === TEAM SECTION === -->
+  <section class="team" id="tim">
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Fadhil&background=4caf50&color=fff&size=200" alt="Fadhil">
+      <h3>Fadhil</h3>
+      <p>Web Developer & Engineer</p>
+    </div>
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Bu+Dewi&background=4caf50&color=fff&size=200" alt="Bu Dewi">
+      <h3>Bu Dewi</h3>
+      <p>Fasilitator</p>
+    </div>
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Miss+Sara&background=4caf50&color=fff&size=200" alt="Miss Sara">
+      <h3>Miss Sara</h3>
+      <p>Assistant Fasilitator</p>
+    </div>
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Adshila&background=4caf50&color=fff&size=200" alt="Adshila">
+      <h3>Adshila</h3>
+      <p>Team Leader & Miniatur</p>
+    </div>
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Diva&background=4caf50&color=fff&size=200" alt="Diva">
+      <h3>Diva</h3>
+      <p>Miniatur & Banner</p>
+    </div>
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Kayla&background=4caf50&color=fff&size=200" alt="Kayla">
+      <h3>Kayla</h3>
+      <p>Money Management</p>
+    </div>
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Ruzain&background=4caf50&color=fff&size=200" alt="Ruzain">
+      <h3>Ruzain</h3>
+      <p>Editor Video</p>
+    </div>
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Fitra&background=4caf50&color=fff&size=200" alt="Fitrah">
+      <h3>Fitra</h3>
+      <p>Engineer</p>
+    </div>
+    <div class="team-card">
+      <img src="https://ui-avatars.com/api/?name=Yovan&background=4caf50&color=fff&size=200" alt="Yovan">
+      <h3>Yovan</h3>
+      <p>Engineer</p>
+    </div>
+  </section>
+
+  <!-- === FOOTER === -->
+  <footer>
+    <p>© 2025 SmartSprinkler Project | Tim Fitrah, Yovan, Fadhil & Team</p>
+    <p style="margin-top: 10px; font-size: 0.85rem; color: #aaa;">Dibuat dengan ❤️ untuk Proyek Sekolah</p>
+  </footer>
+
+  <!-- === POPUP SPRINKLER === -->
+  <div class="overlay" id="overlay">
+    <div class="popup">
+      <div class="popup-header">
+        💧 Smart Sprinkler Control Panel
+        <button id="closePopup">Tutup ✕</button>
+      </div>
+      <iframe src="https://sprinklercontrolpanel.netlify.app"></iframe>
+    </div>
+  </div>
+
+  <!-- === CHATBOT === -->
+  <button class="chatbot-btn" onclick="toggleChat()">💬</button>
+
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-header">🤖 Smart AI Assistant</div>
+    <div class="chat-messages" id="chatMessages">
+      <p><b>AI:</b> Halo! Ada yang bisa aku bantu tentang sprinkler atau tanaman hari ini? 🌱</p>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="userInput" placeholder="Ketik pesan..." onkeypress="handleKeyPress(event)" />
+      <button onclick="sendMessage()">Kirim</button>
+    </div>
+  </div>
+
+  <!-- === JAVASCRIPT === -->
+  <script>
+    // === MOBILE MENU TOGGLE ===
+    const menuToggle = document.getElementById("menuToggle");
+    const navMenu = document.getElementById("navMenu");
+
+    menuToggle.addEventListener("click", () => {
+      menuToggle.classList.toggle("active");
+      navMenu.classList.toggle("active");
+    });
+
+    // Close menu when clicking on a link
+    document.querySelectorAll("nav a").forEach(link => {
+      link.addEventListener("click", () => {
+        menuToggle.classList.remove("active");
+        navMenu.classList.remove("active");
+      });
+    });
+
+    // === POPUP SPRINKLER ===
+    const overlay = document.getElementById("overlay");
+    const openPopup = document.getElementById("openPopup");
+    const closePopup = document.getElementById("closePopup");
+
+    openPopup.onclick = () => {
+      overlay.style.display = "flex";
+      setTimeout(() => overlay.classList.add("active"), 10);
+    };
+
+    closePopup.onclick = () => {
+      overlay.classList.remove("active");
+      setTimeout(() => (overlay.style.display = "none"), 300);
+    };
+
+    overlay.onclick = (e) => {
+      if (e.target === overlay) {
+        overlay.classList.remove("active");
+        setTimeout(() => (overlay.style.display = "none"), 300);
+      }
+    };
+
+    // === ROCK PAPER SCISSORS GAME ===
+    let playerScore = 0;
+    let computerScore = 0;
+    let drawScore = 0;
+
+    const choices = {
+      rock: { emoji: "🪨", name: "Batu", beats: "scissors" },
+      paper: { emoji: "📄", name: "Kertas", beats: "rock" },
+      scissors: { emoji: "✂️", name: "Gunting", beats: "paper" }
+    };
+
+    function playGame(playerChoice) {
+      const computerChoice = Object.keys(choices)[Math.floor(Math.random() * 3)];
+      const result = determineWinner(playerChoice, computerChoice);
+      
+      updateScore(result);
+      displayResult(playerChoice, computerChoice, result);
+    }
+
+    function determineWinner(player, computer) {
+      if (player === computer) return "draw";
+      if (choices[player].beats === computer) return "win";
+      return "lose";
+    }
+
+    function updateScore(result) {
+      if (result === "win") {
+        playerScore++;
+        document.getElementById("playerScore").textContent = playerScore;
+      } else if (result === "lose") {
+        computerScore++;
+        document.getElementById("computerScore").textContent = computerScore;
+      } else {
+        drawScore++;
+        document.getElementById("drawScore").textContent = drawScore;
+      }
+    }
+
+    function displayResult(player, computer, result) {
+      const resultDiv = document.getElementById("gameResult");
+      
+      let resultText = "";
+      let resultColor = "";
+      
+      if (result === "win") {
+        resultText = "🎉 Kamu Menang!";
+        resultColor = "#4caf50";
+      } else if (result === "lose") {
+        resultText = "😢 Kamu Kalah!";
+        resultColor = "#f44336";
+      } else {
+        resultText = "🤝 Seri!";
+        resultColor = "#ff9800";
+      }
+
+      resultDiv.innerHTML = `
+        <div class="result-display">
+          <h3 style="color: ${resultColor};">${resultText}</h3>
+          <div class="result-choices">
+            <div style="text-align: center;">
+              <div>${choices[player].emoji}</div>
+              <p style="font-size: 1rem; margin-top: 10px;">Kamu: ${choices[player].name}</p>
+            </div>
+            <div style="font-size: 2rem; align-self: center;">VS</div>
+            <div style="text-align: center;">
+              <div>${choices[computer].emoji}</div>
+              <p style="font-size: 1rem; margin-top: 10px;">Komputer: ${choices[computer].name}</p>
+            </div>
+          </div>
+          <p style="margin-top: 20px; font-size: 1rem;">
+            ${result === "win" ? `${choices[player].name} mengalahkan ${choices[computer].name}!` : 
+              result === "lose" ? `${choices[computer].name} mengalahkan ${choices[player].name}!` : 
+              "Pilihan yang sama!"}
+          </p>
+        </div>
+      `;
+    }
+
+    function resetGame() {
+      playerScore = 0;
+      computerScore = 0;
+      drawScore = 0;
+      document.getElementById("playerScore").textContent = "0";
+      document.getElementById("computerScore").textContent = "0";
+      document.getElementById("drawScore").textContent = "0";
+      document.getElementById("gameResult").innerHTML = `
+        <p style="font-size: 1.2rem; color: #4caf50;">Skor telah direset! Pilih salah satu untuk memulai permainan!</p>
+      `;
+    }
+
+    // === CHATBOT TERHUBUNG FLASK ===
+    const chatPopup = document.getElementById("chatPopup");
+    const chatMessages = document.getElementById("chatMessages");
+    const userInput = document.getElementById("userInput");
+
+    const FLASK_URL = "https://sprinklerautomatic-production.up.railway.app";
+
+    function toggleChat() {
+      chatPopup.style.display = chatPopup.style.display === "flex" ? "none" : "flex";
+    }
+
+    function handleKeyPress(event) {
+      if (event.key === "Enter") {
+        sendMessage();
+      }
+    }
+
+    async function sendMessage() {
+      const userMsg = userInput.value.trim();
+      if (!userMsg) return;
+
+      // Tampilkan pesan user
+      const pUser = document.createElement("p");
+      pUser.innerHTML = "<b>Kamu:</b> " + userMsg;
+      pUser.style.background = "rgba(76, 175, 80, 0.2)";
+      pUser.style.borderLeft = "3px solid #4caf50";
+      chatMessages.appendChild(pUser);
+
+      // Tampilkan indikator loading
+      const pAI = document.createElement("p");
+      pAI.innerHTML = "<b>AI:</b> ⏳ Sedang mengetik...";
+      pAI.style.background = "rgba(255, 255, 255, 0.05)";
+      chatMessages.appendChild(pAI);
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      userInput.value = "";
+
+      try {
+        const response = await fetch(FLASK_URL + "/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: userMsg,
+            session_id: "user_" + Date.now(),
+          }),
+        });
+
+        const data = await response.json();
+        pAI.innerHTML = "<b>AI:</b> " + (data.reply || "⚠️ Tidak ada jawaban.");
+        pAI.style.background = "rgba(255, 255, 255, 0.05)";
+        pAI.style.borderLeft = "3px solid #66bb6a";
+      } catch (error) {
+        pAI.innerHTML = "<b>AI:</b> ⚠️ Gagal terhubung ke Server AI. Pastikan server Flask aktif.";
+        pAI.style.background = "rgba(244, 67, 54, 0.1)";
+        pAI.style.borderLeft = "3px solid #f44336";
+        console.error("Error:", error);
+      }
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // === SMOOTH SCROLL ===
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // === SCROLL ANIMATIONS ===
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: "0px 0px -100px 0px"
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = "fadeInUp 0.6s ease forwards";
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.step-card, .team-card').forEach(el => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
